@@ -3,6 +3,9 @@ LAUNCH_PYTHON := $(shell ./build_system/utils/collect_lists.py)
 
 TOPLEVEL ?= toplevel
 
+DEVICE_FAMILY ?= Cyclone V
+DEVICE_PART ?= 5CGTFD9D5F27C7
+
 QUARTUS_BUILD_PATH ?= $(CURDIR)/build_system/quartus
 
 CACHE_DIR ?= $(CURDIR)/.cache
@@ -17,8 +20,8 @@ INCDIRS_PATH ?= $(LIST_DIR)/incdirs.lst
 NAMES_QSYS_PATH ?= $(LIST_DIR)/names_qsys.lst
 CUSTOM_IP_PATH ?= $(LIST_DIR)/ip_paths.lst
 
-ASSIGNMENTS_SOURCE ?= $(CURDIR)/fpga/quartus/constraints/$(TOPLEVEL).tcl
-SDC_SOURCE ?= $(CURDIR)/fpga/quartus/constraints/$(TOPLEVEL).sdc
+ASSIGNMENTS_SOURCE ?= $(CURDIR)/fpga/quartus/constraints/$(TOPLEVEL)_$(DEVICE_PART).tcl
+CONSTRAINTS_SOURCE ?= $(CURDIR)/fpga/quartus/constraints/$(TOPLEVEL).sdc
 
 NAMES_QSYS := $(foreach name,$(shell cat $(NAMES_QSYS_PATH) | tr '\n' ' '), $(VARS_TCL_PATH)/$(shell basename $(name)).qsys)
 CUSTOM_IP := $(shell cat $(NAMES_QSYS_PATH) | tr '\n' ',')
@@ -29,9 +32,6 @@ RELEASE_FILES	?= $(foreach directory,$(RELEASE_DIRS), $(directory)$(shell basena
 
 RELEASE_VARS_TCL_PATH ?= $(CURDIR)/.cache/quartus
 RELEASE_VARS_TCL ?= $(RELEASE_VARS_TCL_PATH)/vars.tcl
-
-DEVICE_FAMILY ?= Cyclone V
-DEVICE_PART ?= "5CGTFD9D5F27C7"
 
 CABLE_NAME ?= C5P
 JTAG_CHAIN_DEVNUM ?= 1
@@ -47,7 +47,7 @@ all: compile
 
 compile: $(VARS_TCL_PATH)/output_files/$(TOPLEVEL).sof
 
-$(VARS_TCL_PATH)/output_files/$(TOPLEVEL).sof: $(VERILOG_SOURCES) $(HEX_SOURCES) $(IP_SOURCES) $(NAMES_QSYS) $(ASSIGNMENTS_SOURCE) $(SDC_SOURCE)
+$(VARS_TCL_PATH)/output_files/$(TOPLEVEL).sof: $(VERILOG_SOURCES) $(HEX_SOURCES) $(IP_SOURCES) $(NAMES_QSYS) $(ASSIGNMENTS_SOURCE) $(CONSTRAINTS_SOURCE)
 	cp $(QUARTUS_BUILD_PATH)/setup_sh.tcl $(VARS_TCL_PATH)/setup_sh.tcl
 
 	@echo set TOPLEVEL $(TOPLEVEL) > $(VARS_TCL)
@@ -60,7 +60,7 @@ $(VARS_TCL_PATH)/output_files/$(TOPLEVEL).sof: $(VERILOG_SOURCES) $(HEX_SOURCES)
 	@echo set INCDIRS_PATH $(INCDIRS_PATH) >> $(VARS_TCL)
 	
 	@echo set ASSIGNMENTS_SOURCE $(ASSIGNMENTS_SOURCE) >> $(VARS_TCL)
-	@echo set SDC_SOURCE $(SDC_SOURCE) >> $(VARS_TCL)
+	@echo set CONSTRAINTS_SOURCE $(CONSTRAINTS_SOURCE) >> $(VARS_TCL)
 	
 	@echo set NAMES_QSYS_PATH $(NAMES_QSYS_PATH) >> $(VARS_TCL)
 	

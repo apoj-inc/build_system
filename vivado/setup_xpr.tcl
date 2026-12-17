@@ -36,7 +36,8 @@ foreach incdir [lrange $INCDIRS_LIST 1 end] {
 set_property include_dirs $INCDIR_STRING [get_filesets sources_1]
 puts [get_property include_dirs [get_filesets sources_1]]
 
-add_files -fileset constrs_1 $REPO_DIR/${XDC_SOURCE}
+add_files -fileset constrs_1 $REPO_DIR/${CONSTRAINTS_SOURCE}
+add_files -fileset constrs_1 $REPO_DIR/${ASSIGNMENTS_SOURCE}
 
 foreach ip $FILES_IP_LIST {
     source $REPO_DIR/$ip

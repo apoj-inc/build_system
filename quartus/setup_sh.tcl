@@ -49,7 +49,7 @@ foreach incdir $INCDIRS_LIST {
 }
 
 source ${ASSIGNMENTS_SOURCE}
-set_global_assignment -name SDC_FILE ${SDC_SOURCE}
+set_global_assignment -name SDC_FILE ${CONSTRAINTS_SOURCE}
 
 foreach qsys $NAMES_QSYS_LIST {
     set qip_name [file tail $qsys]
