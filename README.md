@@ -44,7 +44,7 @@ For `build_system` to work the project should have a __buildable__ folder struct
 |   |- quartus
 |   |   |- constraints
 |   |   |   |- <toplevel_name>.sdc
-|   |   |   |- <toplevel_name>.tcl
+|   |   |   |- <toplevel_name>_<DEVICE_PART>.tcl
 |   |   |   \- ...
 |   |   |
 |   |   |- custom_ip
@@ -63,6 +63,7 @@ For `build_system` to work the project should have a __buildable__ folder struct
 |   \- vivado
 |       |- constraints
 |       |   |- <toplevel_name>.xdc
+|       |   |- <toplevel_name>_<DEVICE>.xdc
 |       |   \- ...
 |       |
 |       |- lists
@@ -182,13 +183,13 @@ submodules/src/rtl-lib
 
 ##### Vivado
 
-- Constraints - for each toplevel module there should be a separate `.xdc` constraint file with the same name as the name of module (for example, `kdma_toplevel.sv` with `kdma_toplevel` module inside of it corresponds to `kdma_toplevel.xdc` constraint file). Usually `.xdc` files contain sdc constraints and pin+miscellaneous assignments. All of the `<toplevel>.xdc` files should be inside `fpga/vivado/constraints` directory;
+- Constraints - for each toplevel module there should be two `.xdc` files. When launching quartus compilation using makefile, the filenames to be read will be `<TOPLEVEL>.xdc` and `<TOPLEVEL>_<DEVICE>.xdc`, where `<TOPLEVEL>` and `<DEVICE>` are the same as the corresponding variables that were passed to makefile. For better portability between devices it's recommended that `<TOPLEVEL>.xdc` contains exclusively timing constraints and `<TOPLEVEL>_<DEVICE>.xdc` contains exclusively pin+miscellaneous assignments that are specific to the `<DEVICE>` in question;
 - IP-cores - for each IP core there should be a `<ip_name>.tcl` script that regenerates the IP-core with name `ip_name` (refer to Vivado's `write_ip_tcl` on how to generate such file). `./fpga/vivado/lists/files_ip.lst` contains list of paths to these `.tcl` files relative to the repository root in the same way as `./rtl/lists/files_rtl.lst`.
 
 
 ##### Quartus
 
-- Constraints - for each toplevel module there should be a separate `.sdc` constraint file and a `.tcl` assignment file with same names as the name of module (for example, `avmm_dma_toplevel.sv` with `avmm_dma_toplevel` module inside of it corresponds to `avmm_dma_toplevel.sdc` constraint file and `avmm_dma_toplevel.tcl` assignment file). `.sdc` files contain sdc constraints while `.tcl` files contain things like pin+miscellaneous assignments;
+- Constraints - for each toplevel module there should be a separate `.sdc` constraint file and a `.tcl` assignment file. `.sdc` files contain sdc constraints while `.tcl` files contain things like pin+miscellaneous assignments. When launching quartus compilation using makefile, the filenames to be read will be `<TOPLEVEL>.sdc` and `<TOPLEVEL>_<DEVICE_PART>.tcl`, where `<TOPLEVEL>` and `<DEVICE_PART>` are the same as the corresponding variables that were passed to makefile;
 - Custom IP-cores - for each custom IP core there should be a `<custom_ip_name>_hw.tcl` script that describes it. You can write these scripts manually or from Quartus GUI using Component Editor inside of Platform Designer. HDL sources of the custom IP-core should be in the project at a fixed path relative to the `_hw.tcl` file. ENSURE that all of the `add_fileset` commands source HDL files using correct paths relative to the folder, containing `_hw.tcl`. If paths are wrong, you can fix them manually. `./fpga/quartus/custom_ip/lists/ip_paths.lst` contains list of __directories__ relative to the repository root, that contain such `_hw.tcl` files;
 - Platform Designer files - for each system created in Platform Designer there should be a `<system_name>.tcl` file that can be used to regenerate the system. You can write these scripts manually (not recommended) or generate them from Platform Designer using Platform Designer menu: `File` > `Export System as Platform Designer script (.tcl)`. `./fpga/quartus/qsys/lists/names_qsys.lst` file contains list of paths to these scripts without `.tcl` extension. Example: script path - `./fpga/quartus/qsys/src/my_pcie.tcl`; line in `./fpga/quartus/qsys/lists/names_qsys.lst` file - `./fpga/quartus/qsys/src/my_pcie`.
 
